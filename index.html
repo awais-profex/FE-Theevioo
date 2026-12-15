@@ -2,711 +2,272 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#00050f">
-<title>FE-Pedia (Verifiers) — Final Expense Command Center</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theevioo's FE-Swiss Knife by Awais</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #00050f;
-    --blue: #00d4ff;
-    --dim: #005f88;
-    --orange: #ff9100;
-    --card-bg: rgba(0, 212, 255, 0.02);
-    --border: #003355;
-    --text: #00d4ff;
-  }
-  body.light-mode {
-    --bg: #f0f4f8;
-    --blue: #1e3a8a;
-    --dim: #64748b;
-    --orange: #d97706;
-    --card-bg: rgba(30, 58, 138, 0.02);
-    --border: #cbd5e1;
-    --text: #1e3a8a;
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0 !important; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: var(--bg);
-    color: var(--blue);
-    font-family: 'JetBrains Mono', monospace;
-    min-height: 100vh;
-    overflow-x: hidden;
-    transition: background 0.3s ease, color 0.3s ease;
-  }
-  ::selection { background: var(--blue); color: #000; }
-  a { color: var(--orange); text-decoration: none; }
-
-  /* CRT Scanlines */
-  #crt {
-    position: fixed; inset: 0; pointer-events: none; z-index: 90;
-    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
-  }
-  body.light-mode #crt { opacity: 0.3; }
-  body.crt-off #crt { display: none; }
-
-  /* App Shell Layout */
-  .app-container {
-    max-width: 1600px;
-    margin: 0 auto;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-
-  /* Header */
-  header {
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 16px;
-    margin-bottom: 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  header h1 {
-    font-size: clamp(1.8rem, 4vw, 3rem);
-    font-weight: 800;
-    letter-spacing: 2px;
-    line-height: 1;
-    color: var(--blue);
-    text-shadow: 0 0 10px rgba(0,212,255,0.4);
-  }
-  header .sub {
-    color: var(--orange);
-    font-weight: 700;
-    font-size: 0.85rem;
-    letter-spacing: 1px;
-    margin-top: 6px;
-  }
-  .header-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .sys-btn {
-    background: transparent;
-    border: 1px solid var(--orange);
-    color: var(--orange);
-    font-family: inherit;
-    font-weight: 700;
-    font-size: 11px;
-    letter-spacing: 1px;
-    padding: 8px 12px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .sys-btn:hover { background: var(--orange); color: var(--bg); }
-
-  /* 3-Column Grid */
-  .workspace {
-    display: grid;
-    grid-template-columns: 320px 1fr 420px;
-    gap: 16px;
-    flex: 1;
-  }
-  @media(max-width: 1200px) {
-    .workspace { grid-template-columns: 1fr; }
-  }
-
-  /* Column Common Styling */
-  .col {
-    border: 1px solid var(--border);
-    background: var(--card-bg);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 130px);
-    overflow-y: auto;
-  }
-  @media(max-width: 1200px) {
-    .col { height: auto; max-height: none; }
-  }
-  .col-title {
-    font-size: 12px;
-    letter-spacing: 2px;
-    font-weight: 800;
-    color: var(--orange);
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-    border-bottom: 1px dashed var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  /* COLUMN 1: Call Structure & Strategy Guide */
-  .phase-box {
-    margin-bottom: 16px;
-    border-left: 2px solid var(--orange);
-    padding-left: 10px;
-  }
-  .phase-box h4 {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--blue);
-    margin-bottom: 4px;
-    letter-spacing: 1px;
-  }
-  .phase-box p {
-    font-size: 11px;
-    color: var(--dim);
-    line-height: 1.5;
-  }
-
-  /* COLUMN 2: Live Script Teleprompter */
-  .script-viewport {
-    flex: 1;
-    overflow-y: auto;
-    padding-right: 6px;
-  }
-  .script-line {
-    margin-bottom: 16px;
-    font-size: 14px;
-    line-height: 1.7;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .script-line.agent {
-    color: var(--orange);
-    font-weight: 700;
-  }
-  .script-line.response {
-    color: var(--dim);
-    font-size: 12px;
-    font-style: italic;
-    border-left: 2px solid var(--dim);
-    padding-left: 8px;
-    margin: 8px 0;
-  }
-  /* Glowing Orange Anchor Words */
-  b.hl {
-    color: var(--orange);
-    font-weight: 800;
-    text-shadow: 0 0 8px rgba(255, 145, 0, 0.7);
-  }
-  .cursor { animation: blink .7s steps(1) infinite; font-weight: 400; color: var(--orange); }
-  @keyframes blink { 50% { opacity: 0; } }
-
-  .script-toolbar {
-    margin-top: 12px;
-    display: flex;
-    gap: 8px;
-  }
-
-  /* COLUMN 3: Rebuttals Archive */
-  .search-box {
-    width: 100%;
-    background: var(--bg);
-    color: var(--blue);
-    border: 1px solid var(--border);
-    font-family: inherit;
-    font-size: 13px;
-    padding: 10px;
-    outline: none;
-    margin-bottom: 12px;
-  }
-  .search-box:focus { border-color: var(--orange); }
-  
-  .reb-toolbar {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .reb-toolbar button {
-    flex: 1;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    color: var(--blue);
-    font-family: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 8px;
-    cursor: pointer;
-  }
-  .reb-toolbar button:hover { border-color: var(--orange); color: var(--orange); }
-
-  .card { border: 1px solid var(--border); margin-bottom: 10px; background: var(--bg); }
-  .card.hidden { display: none; }
-  .card-head {
-    padding: 12px; cursor: pointer; user-select: none;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .card-head:hover { background: rgba(0,212,255,0.04); }
-  .card-head .obj { font-weight: 800; font-size: 13px; letter-spacing: 1px; color: var(--blue); }
-  .card-head .num { color: var(--orange); font-size: 11px; }
-  .card-body { border-top: 1px solid var(--border); padding: 12px; display: none; }
-  .card.open .card-body { display: block; }
-
-  .sit { border: 1px solid var(--border); margin-top: 8px; }
-  .sit-head {
-    padding: 10px; cursor: pointer; user-select: none;
-    color: var(--blue); font-weight: 700; font-size: 11px;
-  }
-  .sit-head:hover { background: rgba(0,212,255,0.04); }
-  .sit-body { border-top: 1px solid var(--border); padding: 10px; display: none; }
-  .sit.open .sit-body { display: block; }
-
-  .copyrow { display: flex; justify-content: flex-end; gap: 6px; margin-bottom: 8px; }
-  .btn-action {
-    background: var(--bg); border: 1px solid var(--orange); color: var(--orange);
-    font-family: inherit; font-size: 10px; font-weight: 700;
-    padding: 6px 10px; cursor: pointer; user-select: none;
-  }
-  .btn-action:hover { background: var(--orange); color: var(--bg); }
-  .btn-action.done { border-color: var(--blue); color: var(--blue); }
-  .btn-action.talking { border-color: var(--blue); color: var(--blue); background: var(--blue); color: var(--bg); }
-
-  .noresult { color: var(--dim); border: 1px solid var(--border); padding: 16px; text-align: center; display: none; font-size: 12px; }
-
-  /* Footer */
-  footer {
-    border-top: 1px solid var(--border);
-    margin-top: 16px;
-    padding-top: 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: var(--dim);
-    font-size: 11px;
-  }
+/* ===== EDIT COLOURS AND SPACING HERE ===== */
+:root{
+  --bg:#00050f; --panel:rgba(0,10,24,.80); --text:#dff6ff; --blue:#00d4ff;
+  --accent:#ff9100; --dim:#8fb8cc; --line:#0a4a70; --on-accent:#000;
+  --wave:#00608c; --wave-talk:#ff9100; --glow:rgba(0,212,255,.45);
+  --gap:14px; --scroll:5px;
+}
+body.light{
+  --bg:#e6eef6; --panel:rgba(255,255,255,.84); --text:#0f172a; --blue:#1e3a8a;
+  --accent:#944a00; --dim:#43536a; --line:#a9bbd0; --on-accent:#fff;
+  --wave:#7f9bc4; --wave-talk:#d97706; --glow:rgba(30,58,138,.35);
+}
+/* ========================================= */
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+body{background:var(--bg);color:var(--text);font:14px/1.65 'JetBrains Mono',monospace;height:100dvh;display:flex;flex-direction:column;padding:var(--gap);gap:var(--gap)}
+canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#crt{position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+.nocrt #crt{display:none}
+header,.col{background:var(--panel);border:1px solid var(--line)}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 16px}
+h1{font-size:clamp(1rem,2.2vw,1.6rem);color:var(--blue)}
+header p{color:var(--accent);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+button,input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line)}
+button{cursor:pointer;font-size:12px;font-weight:700;padding:5px 10px}
+button:hover{border-color:var(--accent);text-decoration:underline}
+button:active{transform:translateY(1px)}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr 390px;gap:var(--gap)}
+.col{overflow-y:auto;padding:14px;min-width:0}
+::-webkit-scrollbar{width:var(--scroll)}
+::-webkit-scrollbar-thumb{background:var(--accent)}
+@supports not selector(::-webkit-scrollbar){.col{scrollbar-width:thin;scrollbar-color:var(--accent) transparent}}
+h2{font-size:13px;color:var(--accent);margin-bottom:10px}
+.panel{border:1px solid var(--accent);padding:10px;margin-bottom:10px}
+.panel div{display:flex;justify-content:space-between;gap:8px;color:var(--blue);font-weight:800}
+.panel p{margin-top:8px;font-size:13px}
+.link{display:block;border:1px solid var(--line);padding:11px;margin-bottom:10px;color:var(--text);text-decoration:none;font-weight:700;animation:glow 4s ease-in-out infinite}
+.link small{display:block;color:var(--dim);font-weight:400}
+.link:hover{border-color:var(--accent);color:var(--accent)}
+@keyframes glow{50%{box-shadow:0 0 14px var(--glow);border-color:var(--blue)}}
+.still .link{animation:none}
+.sec{border-top:1px solid var(--line);padding:14px 0}
+.sec header{background:none;border:0;padding:0 0 8px}
+.sec h3{font-size:14px;color:var(--blue)}
+.say{margin-bottom:10px;white-space:pre-line;font-size:15px}
+.note{color:var(--dim);font-size:13px;border:1px dashed var(--line);padding:8px}
+b.hl{color:var(--accent)}
+input{width:100%;padding:9px;margin-bottom:8px;background:var(--panel)}
+.card{border:1px solid var(--line);margin-top:8px}
+.card>button,.sit>button{width:100%;text-align:left;border:0;padding:10px;color:var(--blue);min-height:40px}
+.body{display:none;border-top:1px solid var(--line);padding:10px}
+.open>.body{display:block}
+.sit{border:1px solid var(--line)}
+.body .row{justify-content:flex-end;margin-bottom:8px}
+#optional{margin-bottom:12px}
+#copyall{order:1;margin-left:auto}
+[hidden]{display:none!important}
+@media(max-width:1000px){body{height:auto}main{grid-template-columns:1fr}.col{max-height:75vh}#left{order:3}button{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.link{animation:none}}
 </style>
 </head>
 <body>
-
-<div id="crt"></div>
-
-<div class="app-container">
-  <header>
-    <div>
-      <h1>FE-Pedia (Verifiers)</h1>
-      <div class="sub">&gt; FINAL EXPENSE LIVE AGENT COMMAND CENTER</div>
-    </div>
-    <div class="header-actions">
-      <button class="sys-btn" id="reloadtype">[ RESTART TYPEWRITER ]</button>
-      <button class="sys-btn" id="themetog">[ THEME: LIGHT/DARK ]</button>
-      <button class="sys-btn" id="crttog">[ CRT: ON ]</button>
-    </div>
-  </header>
-
-  <div class="workspace">
-
-    <!-- COLUMN 1: CALL STRUCTURE & STRATEGY -->
-    <div class="col">
-      <div class="col-title"><span>[ COL 1 ] CALL STRUCTURE & STRATEGY</span></div>
-      
-      <div class="phase-box">
-        <h4>1. RAPPORT & FOUNDATION</h4>
-        <p>Break down the telemarketer shield immediately with warm, low-pressure conversational idioms. Use "How's your day treating you so far?" and establish calm pacing before transitioning into age and purpose.</p>
-      </div>
-
-      <div class="phase-box">
-        <h4>2. CREDIBILITY & FINANCIALS</h4>
-        <p>Position yourself as an independent brokerage working with 40 carriers across 42 states. Seamlessly qualify financial stability by identifying active checking/savings accounts and fixed-income status.</p>
-      </div>
-
-      <div class="phase-box">
-        <h4>3. THE PROBING MATRIX</h4>
-        <p>Uncover core motivators and emotional anchors using exploratory questions. Determine whether the client leans toward traditional burial or cremation, and confirm their 3 primary priorities.</p>
-      </div>
-
-      <div class="phase-box">
-        <h4>4. HEALTH SCREENING & UNDERWRITING</h4>
-        <p>Smoothly navigate disqualifying health hurdles (Alzheimer's, oxygen use, cancer, kidney failure, dialysis) while keeping the tone encouraging, empathetic, and professional.</p>
-      </div>
-
-      <div class="phase-box">
-        <h4>5. THE WARM HANDOFF</h4>
-        <p>Validate client health and self-reliance. Summarize key profile details (age, zip code, financial status) and make a confident, seamless bridge to the licensed closing specialist.</p>
-      </div>
-    </div>
-
-    <!-- COLUMN 2: LIVE TELEPROMPTER SCRIPT -->
-    <div class="col">
-      <div class="col-title"><span>[ COL 2 ] LIVE TELEPROMPTER SCRIPT</span><span>AUTO-TYPING</span></div>
-      <div class="script-viewport" id="script-viewport">
-        <!-- Typed content renders here dynamically -->
-      </div>
-      <div class="script-toolbar">
-        <button class="sys-btn" style="width:100%;" id="copyscript">[ COPY FULL SCRIPT ]</button>
-      </div>
-    </div>
-
-    <!-- COLUMN 3: REBUTTAL ARCHIVE -->
-    <div class="col">
-      <div class="col-title"><span>[ COL 3 ] REBUTTAL ARCHIVE</span><span>OBJECTION HANDLER</span></div>
-      <input type="text" id="search" class="search-box" placeholder="&gt; SEARCH OBJECTIONS..." autocomplete="off">
-      <div class="reb-toolbar">
-        <button id="studybtn">[ STUDY MODE ]</button>
-        <button id="collapsebtn">[ COLLAPSE ALL ]</button>
-      </div>
-      <div id="cards"></div>
-      <div class="noresult" id="noresult">&gt; NO MATCHING OBJECTIONS FOUND_</div>
-    </div>
-
+<canvas id="wave" aria-hidden="true"></canvas><div id="crt"></div>
+<header>
+  <div><h1>Theevioo's FE-Swiss Knife by Awais</h1><p>for Verifiers</p></div>
+  <div class="row">
+    <button id="notes">Notes by creator</button>
+    <button id="theme">Light mode</button>
+    <button id="crtbtn">CRT: on</button>
+    <button id="motion">Motion: on</button>
   </div>
-
-  <footer>
-    <div>OPERATOR: MUHAMMAD AWAIS</div>
-    <div>VERSION: 4.4-STABLE</div>
-    <div>LAST UPDATE: 2026-11-03</div>
-  </footer>
-</div>
-
+</header>
+<main>
+  <aside class="col" id="left" aria-label="Guides and links"><div id="stack"></div><h2>Links</h2><nav id="links"></nav></aside>
+  <section class="col" aria-label="Script">
+    <h2>Live script</h2>
+    <div class="row" id="optional"><button id="copyall">Copy full script</button></div>
+    <div id="script"></div>
+  </section>
+  <section class="col" aria-label="Rebuttals">
+    <h2>Rebuttal archive</h2>
+    <input id="search" type="search" aria-label="Search objections" placeholder="Search objections">
+    <div class="row"><button id="study">Study mode</button><button id="collapse">Collapse all</button></div>
+    <div id="cards"></div>
+    <p id="none" class="note" hidden>No matching objection. Try a shorter word.</p>
+  </section>
+</main>
 <script>
-/* ── RAW SCRIPT DATA (Column 2) ── */
-const FULL_SCRIPT = [
-  { type: 'agent', text: 'Thank you so much for holding the line. My name is Mike Rojas from the final expense department, and I\'ll be happy to assist you with your quotes today. How\'s your day treating you so far?' },
-  { type: 'response', text: '(Mhm... Good to hear that... Well) / (Mhm... Sorry to hear that, may God bless you... Well)' },
-  { type: 'agent', text: 'As you know, this call is about your final expense insurance plan, which is designed to cover [[100% of your funeral, burial, cremation]], or any debts and obligations you might leave behind. So, may I ask, how old are you?' },
-  { type: 'response', text: '([Only female] "Look at that—you sound pretty young over the phone! You must be taking great care of yourself, so far so good, right?")' },
-  { type: 'agent', text: '(Mhm... Now... Let me tell you about us first. We are an independent insurance brokerage working with [[40 different insurance carriers]], licensed in [[42 states]], and helping about [[2,000 families every year]] with their whole life protection.) So, to find you the right licensed agent in your area, what is your zip code?' },
-  { type: 'agent', text: 'And at age __, I believe you handle your own financial decisions, correct?' },
-  { type: 'response', text: '(If confusion: "Do you happen to have a legal power of attorney assisting you?")' },
-  { type: 'agent', text: 'The great thing is, all of these plans are custom-built for people on a [[fixed income]]. So, are you currently working, or are you on Social Security income?' },
-  { type: 'agent', text: 'Most carriers offer special discounts if you have an active savings or checking account. Do you currently use a checking account or a savings account?' },
-  { type: 'agent', text: '([PROBE LEVEL 1]: "I talk to a lot of folks every day—some prefer traditional burial, while others lean toward cremation. May I ask, do you lean more toward burial or cremation?")' },
-  { type: 'response', text: '([Response]: "Got it. I\'ll make sure we line up the best option for your exact preference.")' },
-  { type: 'agent', text: '([PROBE LEVEL 2]: "When folks look into these policies, it usually boils down to three main reasons: covering final funeral costs, sorting out burial or cremation, or leaving a monetary gift behind for loved ones. What\'s your main priority here—funeral, burial, cremation, or leaving something behind for someone?")' },
-  { type: 'response', text: '([Response]: "Understood. I have a crystal-clear picture now.")' },
-  { type: 'agent', text: 'So... you mentioned you\'re __ years old. What is your exact date of birth?' },
-  { type: 'agent', text: 'And how do you spell your first and last name for my records?' },
-  { type: 'agent', text: 'Wonderful. Now, I just have three quick health questions to see which top-tier discounts you qualify for. Have you ever been diagnosed with Alzheimer\'s, Dementia, Memory Loss, Depression, or Anxiety?' },
-  { type: 'agent', text: 'Are you currently using an oxygen machine, or have you ever been diagnosed with HIV, AIDS, Cancer, Kidney Failure, or Dialysis?' },
-  { type: 'agent', text: 'Last thing from my side: do you live in your own home, or are you in a nursing home or assisted living facility?' },
-  { type: 'agent', text: 'That does it for my questions—I truly appreciate you taking the time to answer them. I can already see that you qualify for some of our best-rated plans.' },
-  { type: 'response', text: '(Most people deal with various health hurdles, but you\'re clearly taking great care of yourself—I\'m very glad to see that.)' },
-  { type: 'agent', text: 'So, let me bring our licensed specialist on the line with us. He\'s an expert at breaking down the numbers clearly. I\'ve got everything lined up on my end. Sit tight for just a quick second while I bring our licensed specialist right on the line with us.' },
-  { type: 'agent', text: '([Make sure to give a natural gap after someone speaks to avoid any awkward interruption])\nAgent (To Licensed Agent): "Hi Agent, I have a fantastic individual on the line with me. He/She is __ years old, makes their own financial decisions, lives in the state of _____, and their zip code is _____. They\'re looking forward to seeing how a final expense plan can benefit them—take good care of them and lead the way."' }
-];
+/* ===== LINKS: replace about:blank when your pages are ready ===== */
+const LINKS=[
+ ['All Product Knowledge about Final Expense','about:blank'],
+ ['All Product Knowledge about Medicare','about:blank'],
+ ['Learn everything about FE Closing','about:blank'],
+ ['Learn everything about Medicare Closing','about:blank'],
+ ['Go to Closing for FE (Swiss Knife)','about:blank']];
+const NOTES='Add your notes here. Edit NOTES in the HTML file.';
 
-/* ── REBUTTALS DATA (Column 3) ── */
-const REBUTTALS = [
-  {
-    id: 1,
-    objection: "NOT INTERESTED",
-    opening: `Agent: "Mhmm... No problem. Most of the people I talk to aren't interested at first. So, to understand this better, let me ask you: are you not interested because you [[already have a plan]], or do you think what we're offering [[isn't worth your money]]?"`,
-    situations: [
-      {
-        label: "SITUATION 1: ALREADY INSURED",
-        script: `Agent: "Mhmm... It's a good thing that you're already insured; that means you [[understand your responsibilities]]. And I can understand why you might think what we offer couldn't be better than what you already have. Maybe you're right, or maybe not - because we work with [[40 different insurance carriers]]. I can find you the [[best plan]] with the [[most benefits]] possible for the [[least amount of money]].
+/* ===== SCRIPT: add a new string to "v" to add a version. [[word]] = highlight ===== */
+const SCRIPT=[
+{name:'Intro',v:[
+ "Thanks for connecting. This is Mike Rojas from final expense department. How the day going so far?",
+ "Hi, thanks for holding. My name is Mike Rojas with the final expense department. How are you doing today?"],
+ about:"Sound warm and unhurried. Say your name and department, ask about their day, then actually listen.\nRole: it lowers their guard and earns the next 30 seconds."},
+{name:'Rapport Building',opt:true,v:[
+ "Let me tell you about us first. We are an independent insurance brokerage working with [[40 different insurance carriers]], licensed in [[42 states]], and helping about [[2,000 families every year]] with their whole life protection.",
+ "Just so you know who you're talking to: we're an independent brokerage, so we aren't tied to one company. We work with [[40 carriers]] across [[42 states]]."],
+ about:"Short facts, calm voice. Use it when the person sounds unsure who you are.\nRole: it builds trust before you ask anything personal."},
+{name:'Pitch',v:[
+ "As you may know, this call is about whole life insurance plan, designed to cover [[100% of funeral, burial, cremation]] or any other end of life expenses. So, may I ask, how old are you?",
+ "As you may know, whole life rates are based on your age, so [[locking one in sooner]] usually costs less. These plans help cover funeral, burial, cremation and other end of life expenses. So to see what you may qualify for, how old are you?",
+ "A lot of families like to sort this out [[before the year ends]]. These plans help cover funeral, burial, cremation and other end of life expenses. So to see what you may qualify for, may I ask how old you are?"],
+ about:"One clear reason for the call, then end on the age question. Don't pause before asking it.\nRole: it states the purpose and starts qualification."},
+{name:'Qualifying Questions',v:[
+ "And at the age of __, I believe you make your own decisions, right?\n\nSo in order to find you an agent from your area, what's your zipcode?\n\nMost carriers offer special discounts if you have an active savings or checking account. Do you currently use a [[checking account]] or a [[savings account]]?\n\nThe great thing is, all of these plans are custom-built for people on a [[fixed income]]. So, are you currently working, or are you on Social Security income?\n\nSo... you mentioned you're __ years old. What is your exact [[date of birth]]?\n\nAnd how do you spell your first and last name for my records?",
+ "You handle your own financial decisions, correct?\n\nWhat zip code are you in?\n\nDo you have a checking or a savings account?\n\nAre you working right now, or receiving [[Social Security]]?\n\nWhat's your [[date of birth]]?\n\nCould you spell your full name for me?"],
+ about:"Ask one question, wait, confirm, move on. If they seem confused about decisions, ask whether someone holds power of attorney.\nRole: it confirms age, area, money and identity."},
+{name:'Probing',opt:true,reply:"Understood. I have a crystal-clear picture now and I'll make sure we line up the best option for your exact preference.",v:[
+ "I talk to a lot of folks every day—some prefer traditional burial, while others lean toward cremation. May I ask, do you lean more toward [[burial or cremation]]?",
+ "When folks look into these policies, it usually boils down to three main reasons: covering final funeral costs, sorting out burial or cremation, or leaving a monetary gift behind for loved ones. What's your [[main priority]] here—funeral, burial, cremation, or leaving something behind for someone?"],
+ about:"Be gentle and curious. Let them talk and remember what they say.\nRole: it finds the reason they care, which the agent can use."},
+{name:'Health Questions',v:[
+ "Wonderful. Now, I just have three quick health questions to see which top-tier discounts you qualify for.\n\n1. Have you ever been diagnosed with [[Alzheimer's, Dementia, Memory Loss, Depression, or Anxiety]]?\n\n2. Are you currently using an [[oxygen machine]], or have you ever been diagnosed with [[HIV, AIDS, Cancer, Kidney Failure, or Dialysis]]?\n\n3. Last thing from my side: do you live in your own home, or are you in a nursing home or assisted living facility?\n\nThat does it for my questions—I truly appreciate you taking the time to answer them. I can already see that you qualify for some of our best-rated plans.",
+ "Three quick health questions so the agent can match you properly.\n\n1. Any diagnosis of Alzheimer's, dementia, memory loss, depression or anxiety?\n\n2. Do you use oxygen, or have you had HIV, AIDS, cancer, kidney failure or dialysis?\n\n3. Do you live at home, or in a nursing or assisted living facility?\n\nThank you. The licensed agent will confirm which plans you qualify for."],
+ about:"Neutral, kind tone. Never react to a yes. Note it and let the licensed agent handle it.\nRole: it screens the lead before transfer."},
+{name:'Polishing',opt:true,v:[
+ "Okay, now what will happen next is I bring our agent over the line with us, because it looks like you may qualify for top-tier plans with some insurance carriers. He will pull the exact numbers and explain benefits like [[double indemnity, accelerated death benefit and cashback]], including which ones you can get and whether any cost extra. The only thing needed is a patient heart like yours.",
+ "Here's what happens next. A licensed agent joins us, pulls your numbers and explains which benefits each plan includes. All I need is a few minutes of your patience."],
+ about:"Slow down and sound positive. Tell them exactly what happens next.\nRole: it keeps them on the line through the handoff."},
+{name:'Transfer',v:[
+ "So let's bring our agent over the line now to see what's the [[best customized offer]] we can make for you.",
+ "Stay right with me. I'm connecting our licensed agent now to go over your options."],
+ about:"Confident and brief. Give a natural gap before speaking so nobody gets talked over. Tell the agent age, state, zip and decision status.\nRole: a warm, clean handoff."}];
 
-I'm very confident our plan can beat the one you currently have, but let's not make any commitments. Let's just look at what the best plan and price we can offer are. If you see something good in it, then go ahead; otherwise, we'll leave it at that. There's [[no cost and no obligation]]."`
-      },
-      {
-        label: "SITUATION 2: VALUE / SKEPTICAL ABOUT PRICE",
-        script: `Agent: "Mhmm... I completely understand that it's hard to believe someone is calling you out of the blue with the best plan ready, especially with hundreds of companies offering final expense insurance.
+/* ===== REBUTTALS: [title, answer, [situation label, answer]...] ===== */
+const REB=[
+["NOT INTERESTED",`Mhmm... No problem. Most of the people I talk to aren't interested at first. So, to understand this better, let me ask you: are you not interested because you [[already have a plan]], or do you think what we're offering [[isn't worth your money]]?`,
+ ["ALREADY INSURED",`Mhmm... It's a good thing that you're already insured; that means you [[understand your responsibilities]]. And I can understand why you might think what we offer couldn't be better than what you already have. Maybe you're right, or maybe not - because we work with [[40 different insurance carriers]]. I can find you the [[best plan]] with the [[most benefits]] possible for the [[least amount of money]].\n\nI'm very confident our plan can beat the one you currently have, but let's not make any commitments. Let's just look at what the best plan and price we can offer are. If you see something good in it, then go ahead; otherwise, we'll leave it at that. There's [[no cost and no obligation]].`],
+ ["SKEPTICAL ABOUT PRICE",`Mhmm... I completely understand that it's hard to believe someone is calling you out of the blue with the best plan ready, especially with hundreds of companies offering final expense insurance.\n\nBut what I can tell you is that we work with [[40 different top-rated insurance companies]]. That means I can shop around [[40 different options]] for you to find the [[absolute best deal]] in the market. Still, if you don't like the plan, you can just walk away, and we will [[never, ever bother you]] about it again.`]],
+["I'M BUSY",`No problem, I'll be [[quick]]. Is now okay for two minutes, or should I call you back at a better time?`],
+["I'M A VETERAN",`Oh, really? [[Thank you so much for serving our country]], and I'm very glad to have you on the call with me today. I understand you might have certain benefits from the state, but most of the time, when I speak with veterans over the phone, they're looking to get a policy for things [[beyond just a funeral and burial]] - like leaving [[money behind for their kids or family]] as a final gift of love to show they're always remembered.`],
+["WHERE ARE YOU CALLING FROM?",`I'm calling you from [[Senior Solutions in Miami, Florida]]. The great thing is that we operate [[nationwide]], so I'll connect you with the [[best licensed agent]] right in your state. What is your zip code?`],
+["WHY DON'T YOU HAVE MY NAME/ZIPCODE?",`Fair question. I don't have those details in front of me, so I just need to confirm a few before bringing on the licensed agent. [[How do you spell your full name?]]`],
+["I DON'T NEED IT, I AM NOT DYING",`I'm [[really sorry]], and I [[completely understand]]. A lot of people I talk to feel the exact same way—no one likes to talk about this because it feels like [[right now isn't the time]]. But you know, that's actually the [[best time to get it]]! We buy insurance when we [[don't need it]], because once we actually do need it, it's [[already too late]].`],
+["TOO MANY CALLS, LEAVE ME ALONE",`I'm [[so sorry]] for the trouble. I'm adding your number to our [[Do Not Call list]] now. Take care.\n\n(End the call. Do not pitch.)`],
+["CAN'T AFFORD IT / HOW MUCH?",`I [[completely understand]]. Everything is going up day by day, which is why these plans are [[specially designed]] for people on a [[fixed income]]. The price depends on your age, health and coverage, so the agent can fit it to [[your budget]].`],
+["ALREADY INSURED?",`Mhm, that's actually really good. Let me share something with you, and [[I promise]] this is the best thing you'll ever hear from an insurance agent. Many agents represent only a single carrier—trying to force a 'one-size-fits-all' approach, even if their pricing is higher or they lack basic final expense benefits. (Name), the reason we're calling today is that you might have been caught up in that. So, we're offering a free policy review to show you what you currently have versus what you could be saving. Let me ask you...`],
+["SEND FILE IN THE MAIL",`[[Absolutely]], that's what we do! No one commits to anything over the phone, and we [[don't expect you to]], either. But because we work with [[40 different insurance companies]] and each one offers several plan options based on your health, that leaves us with over [[160 possibilities]]. So, we'll find the [[absolute best one]] for you and send it right to your mail. To narrow this down quickly, let me just ask you a couple of quick health questions...`],
+["ALREADY INSURED?(0)",`Mhmm... It's a good thing that you're already insured; that means you understand your responsibilities. And I can understand why you might think what we offer couldn't be better than what you already have. Maybe you're right, or maybe not—because we work with 40 different insurance carriers. I can find you the best plan with the most benefits possible for the least amount of money. I'm very confident our plan can beat the one you currently have, but let's not make any commitments. Let's just look at what the best plan and price we can offer are. If you see something good in it, then go ahead; otherwise, we'll leave it at that. There's no cost and no obligation.`]];
 
-But what I can tell you is that we work with [[40 different top-rated insurance companies]]. That means I can shop around [[40 different options]] for you to find the [[absolute best deal]] in the market. Still, if you don't like the plan, you can just walk away, and we will [[never, ever bother you]] about it again."`
-      }
-    ]
-  },
-  {
-    id: 2,
-    objection: "I'M BUSY",
-    opening: `Agent: "Oh, I'm really sorry to catch you at a bad time. I actually received a call a minute ago and have to visit someone in the hospital, so [[I'm in a bit of a hurry myself]]! I'll make this as [[quick as possible]] for both of us."`,
-    situations: []
-  },
-  {
-    id: 3,
-    objection: "I'M A VETERAN",
-    opening: `Agent: "Oh, really? [[Thank you so much for serving our country]], and I'm very glad to have you on the call with me today. I understand you might have certain benefits from the state, but most of the time, when I speak with veterans over the phone, they're looking to get a policy for things [[beyond just a funeral and burial]] - like leaving [[money behind for their kids or family]] as a final gift of love to show they're always remembered."`,
-    situations: []
-  },
-  {
-    id: 4,
-    objection: "WHERE ARE YOU CALLING FROM?",
-    opening: `Agent: "I'm calling you from [[Senior Solutions in Miami, Florida]]. The great thing is that we operate [[nationwide]], so I'll connect you with the [[best licensed agent]] right in your state. What is your zip code?"`,
-    situations: []
-  },
-  {
-    id: 5,
-    objection: "WHY DON'T YOU HAVE MY NAME/ZIPCODE/INFORMATION?",
-    opening: `Agent: "Well, I really should have it here, but for some reason, it didn't pull up - must be a [[glitch in the system]], and I truly apologize for that, sir! I just need to gather a few quick details so I can prep everything for the licensed agent before bringing them on... [[How do you spell your full name?]]"`,
-    situations: []
-  },
-  {
-    id: 6,
-    objection: "I DON'T NEED IT I AM NOT DYING...",
-    opening: `Agent: "I'm [[really sorry]], and I [[completely understand]]. A lot of people I talk to feel the exact same way—no one likes to talk about this because it feels like [[right now isn't the time]]. But you know, that's actually the [[best time to get it]]! We buy insurance when we [[don't need it]], because once we actually do need it, it's [[already too late]]."`,
-    situations: []
-  },
-  {
-    id: 7,
-    objection: "GETTING TOO MUCH CALLS, LEAVE ME ALONE...",
-    opening: `Agent: "I am [[so sorry]] to bother you and I'll put your number which is XXX-XXX-XXXX on [[DO NOT CALL LIST]] , but there are [[two things I can promise you]]. First, I am going to place your number on our [[Do Not Call list]] right after this call, so you will [[never receive another call]] from me or anyone from my company. The second thing I can promise you is that any plan I show you today will fit [[comfortably within your budget]]. So, just to make sure I note the right option for you: were you looking to cover [[funeral, burial, or cremation costs]]—or would you prefer to leave a [[monetary gift behind]] for your family?"`,
-    situations: []
-  },
-  {
-    id: 8,
-    objection: "I CANNOT AFFORD IT/HOW MUCH WILL IT COST?",
-    opening: `Agent: "I [[completely understand]]. Everything is going up day by day, which is why these plans are [[specially designed]] for people on a [[fixed income]]. That makes these policies [[extremely affordable]]—often for [[less than a dollar a day]]."`,
-    situations: []
-  },
-  {
-    id: 9,
-    objection: "ALREADY INSURED?",
-    opening: `Agent: "Mhm, that’s actually really good. Let me share something with you, and [[I promise]] this is the best thing you’ll ever hear from an insurance agent. Many agents represent only a single carrier—trying to force a 'one-size-fits-all' approach, even if their pricing is higher or they lack basic final expense benefits. (Name), the reason we’re calling today is that you might have been caught up in that. So, we’re offering a free policy review to show you what you currently have versus what you could be saving. Let me ask you..."`,
-    situations: []
-  },
-  {
-    id: 10,
-    objection: "SEND FILE IN THE MAIL...",
-    opening: `Agent: "[[Absolutely]], that's what we do! No one commits to anything over the phone, and we [[don't expect you to]], either. But because we work with [[40 different insurance companies]] and each one offers several plan options based on your health, that leaves us with over [[160 possibilities]]. So, we'll find the [[absolute best one]] for you and send it right to your mail. To narrow this down quickly, let me just ask you a couple of quick health questions..."`,
-    situations: []
-  },
-  {
-    id: 11,
-    objection: "ALREADY INSURED?(0)",
-    opening: `Agent: "Mhmm... It's a good thing that you're already insured; that means you understand your responsibilities. And I can understand why you might think what we offer couldn't be better than what you already have. Maybe you're right, or maybe not—because we work with 40 different insurance carriers. I can find you the best plan with the most benefits possible for the least amount of money. I'm very confident our plan can beat the one you currently have, but let's not make any commitments. Let's just look at what the best plan and price we can offer are. If you see something good in it, then go ahead; otherwise, we'll leave it at that. There's no cost and no obligation."`,
-    situations: []
-  },
-  
-];
-/* ── TTS ENGINE ── */
-let currentSpeakBtn = null;
-function stopSpeak() {
-  if(window.speechSynthesis) speechSynthesis.cancel();
-  if(currentSpeakBtn) {
-    currentSpeakBtn.textContent = '[ SPEAK ]';
-    currentSpeakBtn.classList.remove('talking');
-    currentSpeakBtn = null;
-  }
-}
-function speakText(text, btn) {
-  if(!window.speechSynthesis) {
-    btn.textContent = '[ NO TTS ]';
-    setTimeout(() => { btn.textContent = '[ SPEAK ]'; }, 1600);
-    return;
-  }
-  if(currentSpeakBtn === btn) {
-    stopSpeak();
-    return;
-  }
-  stopSpeak();
-  const clean = text.replace(/\[\[(.+?)\]\]/g, '$1').replace(/\n+/g, '. ');
-  const u = new SpeechSynthesisUtterance(clean);
-  u.rate = 1.05;
-  u.pitch = 0.9;
-  const voices = speechSynthesis.getVoices();
-  const en = voices.find(v => v.lang && v.lang.startsWith('en'));
-  if(en) u.voice = en;
-  u.onend = () => {
-    if(currentSpeakBtn === btn) {
-      btn.textContent = '[ SPEAK ]';
-      btn.classList.remove('talking');
-      currentSpeakBtn = null;
-    }
-  };
-  u.onerror = () => {
-    if(currentSpeakBtn === btn) {
-      btn.textContent = '[ SPEAK ]';
-      btn.classList.remove('talking');
-      currentSpeakBtn = null;
-    }
-  };
-  btn.textContent = '[ STOP ]';
-  btn.classList.add('talking');
-  currentSpeakBtn = btn;
-  speechSynthesis.speak(u);
+const $=s=>document.querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const btn=(label,fn)=>{const b=el('button');b.type='button';b.textContent=label;b.onclick=()=>fn(b);return b};
+const plain=t=>t.replace(/\[\[|\]\]/g,'');
+const mark=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\[\[(.+?)\]\]/g,'<b class="hl">$1</b>');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const copy=(t,b)=>{const old=b.textContent,done=m=>{b.textContent=m;setTimeout(()=>b.textContent=old,1500)};
+ navigator.clipboard?navigator.clipboard.writeText(t).then(()=>done('Copied'),()=>done('Copy failed')):done('Copy failed')};
+
+/* SPEECH */
+let talking=false,energy=0,token=0,active=null;
+function stop(){token++;talking=false;speechSynthesis&&speechSynthesis.cancel();if(active){active.textContent='▶ Speak';active=null}}
+function speak(text,b){
+ if(!window.speechSynthesis){b.textContent='No speech here';return}
+ const same=active===b;stop();if(same)return;
+ const id=token,parts=plain(text).match(/[^.?!\n]+[.?!]*/g)||[];
+ active=b;b.textContent='■ Stop';
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='en-US';u.rate=1.02;
+  u.onstart=()=>{if(id===token){talking=true;energy=1}};
+  u.onboundary=()=>{if(id===token)energy=1};
+  u.onerror=()=>{if(id===token)stop()};
+  if(i===parts.length-1)u.onend=()=>{if(id===token)stop()};
+  speechSynthesis.speak(u)});
 }
 
-/* ── HELPER: PARSE ANCHOR WORDS [[...]] ── */
-function parseAnchorHTML(text) {
-  const re = /\[\[(.+?)\]\]/g;
-  let html = '';
-  let last = 0, m;
-  while((m = re.exec(text))) {
-    if(m.index > last) html += escapeHtml(text.slice(last, m.index));
-    html += '<b class="hl">' + escapeHtml(m[1]) + '</b>';
-    last = m.index + m[0].length;
-  }
-  if(last < text.length) html += escapeHtml(text.slice(last));
-  return html;
+/* LEFT COLUMN: newest on top, reopening moves it up */
+const panels={};
+function openPanel(title,text){
+ if(!panels[title]){
+  const p=el('article','panel'),head=el('div'),x=btn('✕',()=>{p.remove();delete panels[title]});
+  x.setAttribute('aria-label','Close '+title);
+  head.append(el('span',null,title),x);const body=el('p',null,mark(text));body.style.whiteSpace='pre-line';
+  p.append(head,body);panels[title]=p;
+ }
+ $('#stack').prepend(panels[title]);$('#left').scrollTop=0;
+ if(innerWidth<=1000)$('#left').scrollIntoView();
 }
-function escapeHtml(str) {
-  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+addEventListener('keydown',e=>{if(e.key==='Escape'){const x=$('#stack button');x&&x.click()}});
+LINKS.forEach(([name,url])=>{const a=el('a','link',name+'<small>Page coming soon</small>');a.href=url;a.target='_blank';a.rel='noopener';$('#links').append(a)});
+
+/* SCRIPT */
+SCRIPT.forEach((s,n)=>{
+ s.i=0;const box=el('article','sec'),head=el('header'),tools=el('div','row'),say=el('p','say');
+ const text=()=>s.v[s.i]+(s.reply?'\n\nAfter they answer: '+s.reply:'');
+ const render=()=>{say.innerHTML=mark(s.v[s.i])};
+ const info=btn('ⓘ',()=>openPanel('Read about '+s.name,s.about));info.setAttribute('aria-label','Read about '+s.name);
+ const ver=btn('🔄 V1/'+s.v.length,b=>{stop();s.i=(s.i+1)%s.v.length;b.textContent='🔄 V'+(s.i+1)+'/'+s.v.length;render()});
+ tools.append(info,ver,btn('▶ Speak',b=>speak(text(),b)));
+ head.append(el('h3',null,s.name),tools);box.append(head,say);
+ if(s.reply)box.append(el('p','note','After they answer: '+s.reply));
+ render();$('#script').append(box);s.box=box;s.text=text;
+ if(s.opt){box.hidden=true;const t=btn('+ '+s.name,b=>{box.hidden=!box.hidden;const on=!box.hidden;
+   b.setAttribute('aria-pressed',on);b.textContent=(on?'✓ ':'+ ')+s.name;if(!on)stop()});
+  t.setAttribute('aria-pressed',false);$('#optional').append(t)}
+});
+$('#copyall').onclick=e=>copy(SCRIPT.filter(s=>!s.box.hidden).map(s=>plain(s.text())).join('\n\n'),e.target);
+
+/* REBUTTALS with typewriter */
+function type(node,text,html){
+ if(calm){node.innerHTML=html;return}
+ let i=0;node.textContent='';clearInterval(node.t);
+ node.t=setInterval(()=>{i+=3;node.textContent=text.slice(0,i);if(i>=text.length){clearInterval(node.t);node.innerHTML=html}},16);
+}
+const finish=n=>{clearInterval(n.t);n.innerHTML=n.full;n.done=true};
+function fold(wrap,label,answer){
+ const head=btn(label,()=>{const open=wrap.classList.toggle('open');head.setAttribute('aria-expanded',open);
+  if(open&&!say.done){say.done=true;type(say,plain(answer),say.full)}});
+ head.setAttribute('aria-expanded',false);
+ const body=el('div','body'),row=el('div','row'),say=el('p','say');say.full=mark(answer);
+ row.append(btn('▶ Speak',b=>speak(answer,b)),btn('Copy',b=>copy(plain(answer),b)));
+ body.append(row,say);wrap.append(head,body);return {head,body};
+}
+REB.forEach(([title,answer,...sits])=>{
+ const card=el('div','card'),{head,body}=fold(card,title,answer);
+ sits.forEach(([l,a])=>{const d=el('div','sit');fold(d,l,a);body.append(d)});
+ card.dataset.s=plain([title,answer,...sits.flat()].join(' ')).toLowerCase();
+ $('#cards').append(card);type(head,title,mark(title));
+});
+$('#search').oninput=e=>{const q=e.target.value.toLowerCase().trim();let n=0;
+ document.querySelectorAll('.card').forEach(c=>{c.hidden=!c.dataset.s.includes(q);n+=!c.hidden});$('#none').hidden=n>0};
+const setAll=open=>document.querySelectorAll('.card,.sit').forEach(w=>{w.classList.toggle('open',open);w.firstChild.setAttribute('aria-expanded',open);
+ if(open)finish(w.querySelector('.say'))});
+$('#study').onclick=()=>setAll(true);
+$('#collapse').onclick=()=>setAll(false);
+
+/* WAVEFORM */
+const cv=$('#wave'),cx=cv.getContext('2d');let still=calm,time=0,mix=0,colors;
+const readColors=()=>{const s=getComputedStyle(document.body);colors=['--wave','--wave-talk'].map(v=>s.getPropertyValue(v).trim())};
+function draw(){
+ const w=cv.width=innerWidth,h=cv.height=innerHeight;
+ energy*=.92;mix+=((talking?1:0)-mix)*.08;
+ const beat=talking?.35+.25*Math.abs(Math.sin(time*5))+energy:0;
+ if(!still)time+=.012+mix*.025;
+ const step=18,bar=11,n=Math.ceil(w/step);
+ for(let i=0;i<n;i++){
+  const slow=.5+.5*Math.sin(i*.35+time*2)*Math.sin(i*.11-time);
+  const jump=still?0:beat*Math.abs(Math.sin(i*1.7+time*9)*Math.sin(i*.23+time*3));
+  const height=h*(.04+slow*.09+jump*.45);
+  [1-mix,mix].forEach((a,c)=>{cx.globalAlpha=a*.75;cx.fillStyle=colors[c];
+   for(let y=0;y<height;y+=9)cx.fillRect(i*step,h-y-6,bar,6)});
+ }
+ requestAnimationFrame(draw);
 }
 
-/* ── AUTO TYPEWRITER ENGINE FOR COL 2 ── */
-let scriptSession = 0;
-function runScriptTypewriter() {
-  const session = ++scriptSession;
-  const viewport = document.getElementById('script-viewport');
-  viewport.innerHTML = '';
-  
-  let lineIdx = 0;
-  function processNextLine() {
-    if(session !== scriptSession) return;
-    if(lineIdx >= FULL_SCRIPT.length) return;
-
-    const item = FULL_SCRIPT[lineIdx];
-    const div = document.createElement('div');
-    div.className = 'script-line ' + item.type;
-    viewport.appendChild(div);
-
-    const parsedHTML = parseAnchorHTML(item.text);
-    let charIdx = 0;
-    
-    function typeFrame() {
-      if(session !== scriptSession) return;
-      if(charIdx <= parsedHTML.length) {
-        // Simple approximation for typing HTML safely or character by character
-        // For clean rendering, we can type raw text or append progressively
-        div.innerHTML = parsedHTML.slice(0, charIdx) + '<span class="cursor">_</span>';
-        charIdx += 2; // speed up slightly
-        setTimeout(typeFrame, 12);
-      } else {
-        div.innerHTML = parsedHTML;
-        lineIdx++;
-        setTimeout(processNextLine, 200);
-      }
-    }
-    typeFrame();
-  }
-  processNextLine();
-}
-
-/* ── BUILD COLUMN 3 REBUTTALS ── */
-const cardsMain = document.getElementById('cards');
-REBUTTALS.forEach((r, idx) => {
-  const num = String(idx+1).padStart(2,'0');
-  const card = document.createElement('div');
-  card.className = 'card';
-  card.dataset.search = (r.objection+' '+r.opening+' '+r.situations.map(s=>s.label+' '+s.script).join(' ')).toLowerCase();
-
-  const sitHTML = r.situations.map((s, i) => `
-    <div class="sit" data-i="${i}">
-      <div class="sit-head">[+] ${escapeHtml(s.label)}</div>
-      <div class="sit-body">
-        <div class="copyrow">
-          <button class="btn-action speak-btn">[ SPEAK ]</button>
-          <button class="btn-action copy-btn">[ COPY ]</button>
-        </div>
-        <div class="script-line agent">${parseAnchorHTML(s.script)}</div>
-      </div>
-    </div>`).join('');
-
-  card.innerHTML = `
-    <div class="card-head">
-      <span class="obj">${escapeHtml(r.objection)}</span>
-      <span class="num">[${num}]</span>
-    </div>
-    <div class="card-body">
-      <div class="copyrow">
-        <button class="btn-action speak-btn">[ SPEAK ]</button>
-        <button class="btn-action copy-btn">[ COPY ]</button>
-      </div>
-      <div class="script-line agent">${parseAnchorHTML(r.opening)}</div>
-      ${sitHTML}
-    </div>`;
-
-  const head = card.querySelector('.card-head');
-  const body = card.querySelector('.card-body');
-  head.addEventListener('click', () => {
-    card.classList.toggle('open');
-  });
-
-  const mainCopy = card.querySelector('.copy-btn');
-  mainCopy.addEventListener('click', (e) => {
-    e.stopPropagation();
-    navigator.clipboard.writeText(r.opening.replace(/\[\[(.+?)\]\]/g,'$1')).then(() => {
-      mainCopy.textContent = '[ COPIED ]'; mainCopy.classList.add('done');
-      setTimeout(() => { mainCopy.textContent = '[ COPY ]'; mainCopy.classList.remove('done'); }, 1500);
-    });
-  });
-
-  const mainSpeak = card.querySelector('.speak-btn');
-  mainSpeak.addEventListener('click', (e) => {
-    e.stopPropagation();
-    speakText(r.opening, mainSpeak);
-  });
-
-  // situation toggles
-  card.querySelectorAll('.sit').forEach(sitEl => {
-    const i = +sitEl.dataset.i;
-    const sHead = sitEl.querySelector('.sit-head');
-    sHead.addEventListener('click', (e) => {
-      e.stopPropagation();
-      sitEl.classList.toggle('open');
-    });
-    const sCopy = sitEl.querySelector('.copy-btn');
-    sCopy.addEventListener('click', (e) => {
-      e.stopPropagation();
-      navigator.clipboard.writeText(r.situations[i].script.replace(/\[\[(.+?)\]\]/g,'$1')).then(() => {
-        sCopy.textContent = '[ COPIED ]'; sCopy.classList.add('done');
-        setTimeout(() => { sCopy.textContent = '[ COPY ]'; sCopy.classList.remove('done'); }, 1500);
-      });
-    });
-    const sSpeak = sitEl.querySelector('.speak-btn');
-    sSpeak.addEventListener('click', (e) => {
-      e.stopPropagation();
-      speakText(r.situations[i].script, sSpeak);
-    });
-  });
-
-  cardsMain.appendChild(card);
-});
-
-/* ── SEARCH & CONTROLS ── */
-const searchInput = document.getElementById('search');
-const noResult = document.getElementById('noresult');
-searchInput.addEventListener('input', () => {
-  const q = searchInput.value.toLowerCase().trim();
-  let matches = 0;
-  document.querySelectorAll('.card').forEach(card => {
-    if(card.dataset.search.includes(q)) {
-      card.classList.remove('hidden');
-      matches++;
-    } else {
-      card.classList.add('hidden');
-    }
-  });
-  noResult.style.display = matches === 0 ? 'block' : 'none';
-});
-
-document.getElementById('studybtn').addEventListener('click', () => {
-  document.querySelectorAll('.card').forEach(c => c.classList.add('open'));
-  document.querySelectorAll('.sit').forEach(s => s.classList.add('open'));
-});
-document.getElementById('collapsebtn').addEventListener('click', () => {
-  document.querySelectorAll('.card').forEach(c => c.classList.remove('open'));
-  document.querySelectorAll('.sit').forEach(s => s.classList.remove('open'));
-});
-
-document.getElementById('reloadtype').addEventListener('click', runScriptTypewriter);
-document.getElementById('copyscript').addEventListener('click', () => {
-  const fullText = FULL_SCRIPT.map(s => s.text.replace(/\[\[(.+?)\]\]/g,'$1')).join('\n\n');
-  navigator.clipboard.writeText(fullText).then(() => {
-    const btn = document.getElementById('copyscript');
-    btn.textContent = '[ SCRIPT COPIED TO CLIPBOARD ]';
-    setTimeout(() => { btn.textContent = '[ COPY FULL SCRIPT ]'; }, 1800);
-  });
-});
-
-/* THEME & CRT TOGGLES */
-const themeTog = document.getElementById('themetog');
-themeTog.addEventListener('click', () => {
-  document.body.classList.toggle('light-mode');
-  themeTog.textContent = document.body.classList.contains('light-mode') ? '[ THEME: DARK ]' : '[ THEME: LIGHT/DARK ]';
-});
-
-const crtTog = document.getElementById('crttog');
-crtTog.addEventListener('click', () => {
-  document.body.classList.toggle('crt-off');
-  crtTog.textContent = document.body.classList.contains('crt-off') ? '[ CRT: OFF ]' : '[ CRT: ON ]';
-});
-
-// Initialize on load
-window.addEventListener('DOMContentLoaded', () => {
-  runScriptTypewriter();
-});
+/* HEADER BUTTONS */
+$('#notes').onclick=()=>openPanel('Notes by creator',NOTES);
+$('#theme').onclick=e=>{const l=document.body.classList.toggle('light');e.target.textContent=l?'Dark mode':'Light mode';readColors()};
+$('#crtbtn').onclick=e=>{const off=document.body.classList.toggle('nocrt');e.target.textContent='CRT: '+(off?'off':'on')};
+$('#motion').onclick=e=>{still=!still;document.body.classList.toggle('still',still);e.target.textContent='Motion: '+(still?'off':'on')};
+if(still){document.body.classList.add('still');$('#motion').textContent='Motion: off'}
+readColors();draw();
 </script>
 </body>
 </html>
