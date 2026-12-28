@@ -4,34 +4,41 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Theevioo's FE-Swiss Knife by Awais</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
 /* ===== EDIT COLOURS AND SPACING HERE ===== */
 :root{
-  --bg:#00050f; --panel:rgba(0,10,24,.80); --text:#dff6ff; --blue:#00d4ff;
+  --panel-opacity:.55;   /* panels: 0 = clear, 1 = solid */
+  --bg-fit:contain;      /* contain = whole picture, cover = fill screen (crops) */
+  --bg-dim:1;            /* picture brightness: lower = darker */
+  --wave-opacity:.6;     /* waveform: 0 = hidden */
+  --bg:#00050f; --panel-base:#000a18; --text:#dff6ff; --blue:#00d4ff;
   --accent:#ff9100; --dim:#8fb8cc; --line:#0a4a70; --on-accent:#000;
   --wave:#00608c; --wave-talk:#ff9100; --glow:rgba(0,212,255,.45);
   --gap:14px; --scroll:5px;
 }
 body.light{
-  --bg:#e6eef6; --panel:rgba(255,255,255,.84); --text:#0f172a; --blue:#1e3a8a;
+  --bg:#e6eef6; --panel-base:#fff; --text:#0f172a; --blue:#1e3a8a;
   --accent:#944a00; --dim:#43536a; --line:#a9bbd0; --on-accent:#fff;
   --wave:#7f9bc4; --wave-talk:#d97706; --glow:rgba(30,58,138,.35);
 }
 /* ========================================= */
 *{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
-body{background:var(--bg);color:var(--text);font:14px/1.65 'JetBrains Mono',monospace;height:100dvh;display:flex;flex-direction:column;padding:var(--gap);gap:var(--gap)}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-#crt{position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+body{background:var(--bg);color:var(--text);font:15px/1.6 'Atkinson Hyperlegible',system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;padding:var(--gap);gap:var(--gap)}
+canvas{opacity:var(--wave-opacity);position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#crt{position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(rgba(0,0,0,.06) 0 1px,transparent 1px 3px)}
 .nocrt #crt{display:none}
-header,.col{background:var(--panel);border:1px solid var(--line)}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:var(--bg-fit);opacity:var(--bg-dim);z-index:-2;pointer-events:none}
+header,.col{background:color-mix(in srgb,var(--panel-base) calc(var(--panel-opacity)*100%),transparent);border:1px solid var(--line)}
 header{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:10px 16px}
-h1{font-size:clamp(1rem,2.2vw,1.6rem);color:var(--blue)}
+h1{font-family:'JetBrains Mono',monospace;line-height:1.3;font-size:clamp(1rem,2.2vw,1.6rem);color:var(--blue)}
 header p{color:var(--accent);font-weight:700}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 button,input{font:inherit;color:inherit;background:transparent;border:1px solid var(--line)}
-button{cursor:pointer;font-size:12px;font-weight:700;padding:5px 10px}
-button:hover{border-color:var(--accent);text-decoration:underline}
+button{cursor:pointer;font-size:13px;font-weight:700;padding:5px 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover{border-color:var(--accent)}
+svg.i{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+::selection{background:var(--accent);color:var(--on-accent)}
 button:active{transform:translateY(1px)}
 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -40,24 +47,22 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:300px 1fr 390px;gap:
 ::-webkit-scrollbar{width:var(--scroll)}
 ::-webkit-scrollbar-thumb{background:var(--accent)}
 @supports not selector(::-webkit-scrollbar){.col{scrollbar-width:thin;scrollbar-color:var(--accent) transparent}}
-h2{font-size:13px;color:var(--accent);margin-bottom:10px}
+h2{font-size:15px;color:var(--accent);margin-bottom:10px}
 .panel{border:1px solid var(--accent);padding:10px;margin-bottom:10px}
-.panel div{display:flex;justify-content:space-between;gap:8px;color:var(--blue);font-weight:800}
+.panel div{display:flex;justify-content:space-between;gap:8px;color:var(--blue);font-weight:700}
 .panel p{margin-top:8px;font-size:13px}
-.link{display:block;border:1px solid var(--line);padding:11px;margin-bottom:10px;color:var(--text);text-decoration:none;font-weight:700;animation:glow 4s ease-in-out infinite}
+.link{display:block;border:1px solid var(--line);padding:11px;margin-bottom:10px;color:var(--text);text-decoration:none;font-weight:700}
 .link small{display:block;color:var(--dim);font-weight:400}
 .link:hover{border-color:var(--accent);color:var(--accent)}
-@keyframes glow{50%{box-shadow:0 0 14px var(--glow);border-color:var(--blue)}}
-.still .link{animation:none}
 .sec{border-top:1px solid var(--line);padding:14px 0}
 .sec header{background:none;border:0;padding:0 0 8px}
-.sec h3{font-size:14px;color:var(--blue)}
-.say{margin-bottom:10px;white-space:pre-line;font-size:15px}
+.sec h3{font-size:16px;color:var(--blue)}
+.say{margin-bottom:10px;white-space:pre-line;font-size:17px;max-width:70ch}
 .note{color:var(--dim);font-size:13px;border:1px dashed var(--line);padding:8px}
 b.hl{color:var(--accent)}
-input{width:100%;padding:9px;margin-bottom:8px;background:var(--panel)}
+input{width:100%;padding:9px;margin-bottom:8px;background:color-mix(in srgb,var(--panel-base) 70%,transparent)}
 .card{border:1px solid var(--line);margin-top:8px}
-.card>button,.sit>button{width:100%;text-align:left;border:0;padding:10px;color:var(--blue);min-height:40px}
+.card>button,.sit>button{width:100%;justify-content:flex-start;text-align:left;border:0;padding:10px;color:var(--blue);min-height:40px}
 .body{display:none;border-top:1px solid var(--line);padding:10px}
 .open>.body{display:block}
 .sit{border:1px solid var(--line)}
@@ -66,10 +71,12 @@ input{width:100%;padding:9px;margin-bottom:8px;background:var(--panel)}
 #copyall{order:1;margin-left:auto}
 [hidden]{display:none!important}
 @media(max-width:1000px){body{height:auto}main{grid-template-columns:1fr}.col{max-height:75vh}#left{order:3}button{min-height:44px}}
-@media(prefers-reduced-motion:reduce){.link{animation:none}}
 </style>
+<noscript><style>body{height:auto}.col{max-height:none}.body{display:block}button,input{display:none!important}.card>button,.sit>button{display:block!important}</style></noscript>
 </head>
 <body>
+<img id="bg" alt="" aria-hidden="true">
+<noscript><picture><source media="(max-width:700px)" srcset="bg/mobile.jpg"><img id="bg" src="bg/01.gif" alt=""></picture></noscript>
 <canvas id="wave" aria-hidden="true"></canvas><div id="crt"></div>
 <header>
   <div><h1>Theevioo's FE-Swiss Knife by Awais</h1><p>for Verifiers</p></div>
@@ -81,17 +88,47 @@ input{width:100%;padding:9px;margin-bottom:8px;background:var(--panel)}
   </div>
 </header>
 <main>
-  <aside class="col" id="left" aria-label="Guides and links"><div id="stack"></div><h2>Links</h2><nav id="links"></nav></aside>
+  <aside class="col" id="left" aria-label="Guides and links"><div id="stack"></div><h2>Links</h2><nav id="links"><a class="link" href="about:blank" target="_blank" rel="noopener">All Product Knowledge about Final Expense<small>Page coming soon</small></a><a class="link" href="about:blank" target="_blank" rel="noopener">All Product Knowledge about Medicare<small>Page coming soon</small></a><a class="link" href="about:blank" target="_blank" rel="noopener">Learn everything about FE Closing<small>Page coming soon</small></a><a class="link" href="about:blank" target="_blank" rel="noopener">Learn everything about Medicare Closing<small>Page coming soon</small></a><a class="link" href="about:blank" target="_blank" rel="noopener">Go to Closing for FE (Swiss Knife)<small>Page coming soon</small></a></nav></aside>
   <section class="col" aria-label="Script">
     <h2>Live script</h2>
-    <div class="row" id="optional"><button id="copyall">Copy full script</button></div>
-    <div id="script"></div>
+    <div class="row" id="optional"><button id="copyall">Copy full script</button><button type="button" aria-pressed="false">+ Rapport Building</button><button type="button" aria-pressed="false">+ Probing</button><button type="button" aria-pressed="false">+ Polishing</button></div>
+    <div id="script"><article class="sec"><header><h3>Intro</h3><div class="row"><button type="button" aria-label="Read about Intro"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/2</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">Thanks for connecting. This is Mike Rojas from final expense department. How the day going so far?</p></article><article class="sec" hidden=""><header><h3>Rapport Building</h3><div class="row"><button type="button" aria-label="Read about Rapport Building"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/2</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">Let me tell you about us first. We are an independent insurance brokerage working with <b class="hl">40 different insurance carriers</b>, licensed in <b class="hl">42 states</b>, and helping about <b class="hl">2,000 families every year</b> with their whole life protection.</p></article><article class="sec"><header><h3>Pitch</h3><div class="row"><button type="button" aria-label="Read about Pitch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/3</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">As you may know, this call is about whole life insurance plan, designed to cover <b class="hl">100% of funeral, burial, cremation</b> or any other end of life expenses. So, may I ask, how old are you?</p></article><article class="sec"><header><h3>Qualifying Questions</h3><div class="row"><button type="button" aria-label="Read about Qualifying Questions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/2</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">And at the age of __, I believe you make your own decisions, right?
+
+So in order to find you an agent from your area, what's your zipcode?
+
+Most carriers offer special discounts if you have an active savings or checking account. Do you currently use a <b class="hl">checking account</b> or a <b class="hl">savings account</b>?
+
+The great thing is, all of these plans are custom-built for people on a <b class="hl">fixed income</b>. So, are you currently working, or are you on Social Security income?
+
+So... you mentioned you're __ years old. What is your exact <b class="hl">date of birth</b>?
+
+And how do you spell your first and last name for my records?</p></article><article class="sec" hidden=""><header><h3>Probing</h3><div class="row"><button type="button" aria-label="Read about Probing"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/2</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">I talk to a lot of folks every day—some prefer traditional burial, while others lean toward cremation. May I ask, do you lean more toward <b class="hl">burial or cremation</b>?</p><p class="note">After they answer: Understood. I have a crystal-clear picture now and I'll make sure we line up the best option for your exact preference.</p></article><article class="sec"><header><h3>Health Questions</h3><div class="row"><button type="button" aria-label="Read about Health Questions"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/2</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">Wonderful. Now, I just have three quick health questions to see which top-tier discounts you qualify for.
+
+1. Have you ever been diagnosed with <b class="hl">Alzheimer's, Dementia, Memory Loss, Depression, or Anxiety</b>?
+
+2. Are you currently using an <b class="hl">oxygen machine</b>, or have you ever been diagnosed with <b class="hl">HIV, AIDS, Cancer, Kidney Failure, or Dialysis</b>?
+
+3. Last thing from my side: do you live in your own home, or are you in a nursing home or assisted living facility?
+
+That does it for my questions—I truly appreciate you taking the time to answer them. I can already see that you qualify for some of our best-rated plans.</p></article><article class="sec" hidden=""><header><h3>Polishing</h3><div class="row"><button type="button" aria-label="Read about Polishing"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/2</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">Okay, now what will happen next is I bring our agent over the line with us, because it looks like you may qualify for top-tier plans with some insurance carriers. He will pull the exact numbers and explain benefits like <b class="hl">double indemnity, accelerated death benefit and cashback</b>, including which ones you can get and whether any cost extra. The only thing needed is a patient heart like yours.</p></article><article class="sec"><header><h3>Transfer</h3><div class="row"><button type="button" aria-label="Read about Transfer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01"></path></svg></button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5"></path></svg>V1/2</button><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button></div></header><p class="say">So let's bring our agent over the line now to see what's the <b class="hl">best customized offer</b> we can make for you.</p></article></div>
   </section>
   <section class="col" aria-label="Rebuttals">
     <h2>Rebuttal archive</h2>
     <input id="search" type="search" aria-label="Search objections" placeholder="Search objections">
     <div class="row"><button id="study">Study mode</button><button id="collapse">Collapse all</button></div>
-    <div id="cards"></div>
+    <div id="cards"><div class="card" data-s="not interested mhmm... no problem. most of the people i talk to aren't interested at first. so, to understand this better, let me ask you: are you not interested because you already have a plan, or do you think what we're offering isn't worth your money? already insured mhmm... it's a good thing that you're already insured; that means you understand your responsibilities. and i can understand why you might think what we offer couldn't be better than what you already have. maybe you're right, or maybe not - because we work with 40 different insurance carriers. i can find you the best plan with the most benefits possible for the least amount of money.
+
+i'm very confident our plan can beat the one you currently have, but let's not make any commitments. let's just look at what the best plan and price we can offer are. if you see something good in it, then go ahead; otherwise, we'll leave it at that. there's no cost and no obligation. skeptical about price mhmm... i completely understand that it's hard to believe someone is calling you out of the blue with the best plan ready, especially with hundreds of companies offering final expense insurance.
+
+but what i can tell you is that we work with 40 different top-rated insurance companies. that means i can shop around 40 different options for you to find the absolute best deal in the market. still, if you don't like the plan, you can just walk away, and we will never, ever bother you about it again."><button type="button" aria-expanded="false">NOT INTERESTED</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">Mhmm... No problem. Most of the people I talk to aren't interested at first. So, to understand this better, let me ask you: are you not interested because you <b class="hl">already have a plan</b>, or do you think what we're offering <b class="hl">isn't worth your money</b>?</p><div class="sit"><button type="button" aria-expanded="false">ALREADY INSURED</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">Mhmm... It's a good thing that you're already insured; that means you <b class="hl">understand your responsibilities</b>. And I can understand why you might think what we offer couldn't be better than what you already have. Maybe you're right, or maybe not - because we work with <b class="hl">40 different insurance carriers</b>. I can find you the <b class="hl">best plan</b> with the <b class="hl">most benefits</b> possible for the <b class="hl">least amount of money</b>.
+
+I'm very confident our plan can beat the one you currently have, but let's not make any commitments. Let's just look at what the best plan and price we can offer are. If you see something good in it, then go ahead; otherwise, we'll leave it at that. There's <b class="hl">no cost and no obligation</b>.</p></div></div><div class="sit"><button type="button" aria-expanded="false">SKEPTICAL ABOUT PRICE</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">Mhmm... I completely understand that it's hard to believe someone is calling you out of the blue with the best plan ready, especially with hundreds of companies offering final expense insurance.
+
+But what I can tell you is that we work with <b class="hl">40 different top-rated insurance companies</b>. That means I can shop around <b class="hl">40 different options</b> for you to find the <b class="hl">absolute best deal</b> in the market. Still, if you don't like the plan, you can just walk away, and we will <b class="hl">never, ever bother you</b> about it again.</p></div></div></div></div><div class="card" data-s="i'm busy no problem, i'll be quick. is now okay for two minutes, or should i call you back at a better time?"><button type="button" aria-expanded="false">I'M BUSY</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">No problem, I'll be <b class="hl">quick</b>. Is now okay for two minutes, or should I call you back at a better time?</p></div></div><div class="card" data-s="i'm a veteran oh, really? thank you so much for serving our country, and i'm very glad to have you on the call with me today. i understand you might have certain benefits from the state, but most of the time, when i speak with veterans over the phone, they're looking to get a policy for things beyond just a funeral and burial - like leaving money behind for their kids or family as a final gift of love to show they're always remembered."><button type="button" aria-expanded="false">I'M A VETERAN</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">Oh, really? <b class="hl">Thank you so much for serving our country</b>, and I'm very glad to have you on the call with me today. I understand you might have certain benefits from the state, but most of the time, when I speak with veterans over the phone, they're looking to get a policy for things <b class="hl">beyond just a funeral and burial</b> - like leaving <b class="hl">money behind for their kids or family</b> as a final gift of love to show they're always remembered.</p></div></div><div class="card" data-s="where are you calling from? i'm calling you from senior solutions in miami, florida. the great thing is that we operate nationwide, so i'll connect you with the best licensed agent right in your state. what is your zip code?"><button type="button" aria-expanded="false">WHERE ARE YOU CALLING FROM?</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">I'm calling you from <b class="hl">Senior Solutions in Miami, Florida</b>. The great thing is that we operate <b class="hl">nationwide</b>, so I'll connect you with the <b class="hl">best licensed agent</b> right in your state. What is your zip code?</p></div></div><div class="card" data-s="why don't you have my name/zipcode? fair question. i don't have those details in front of me, so i just need to confirm a few before bringing on the licensed agent. how do you spell your full name?"><button type="button" aria-expanded="false">WHY DON'T YOU HAVE MY NAME/ZIPCODE?</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">Fair question. I don't have those details in front of me, so I just need to confirm a few before bringing on the licensed agent. <b class="hl">How do you spell your full name?</b></p></div></div><div class="card" data-s="i don't need it, i am not dying i'm really sorry, and i completely understand. a lot of people i talk to feel the exact same way—no one likes to talk about this because it feels like right now isn't the time. but you know, that's actually the best time to get it! we buy insurance when we don't need it, because once we actually do need it, it's already too late."><button type="button" aria-expanded="false">I DON'T NEED IT, I AM NOT DYING</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">I'm <b class="hl">really sorry</b>, and I <b class="hl">completely understand</b>. A lot of people I talk to feel the exact same way—no one likes to talk about this because it feels like <b class="hl">right now isn't the time</b>. But you know, that's actually the <b class="hl">best time to get it</b>! We buy insurance when we <b class="hl">don't need it</b>, because once we actually do need it, it's <b class="hl">already too late</b>.</p></div></div><div class="card" data-s="too many calls, leave me alone i'm so sorry for the trouble. i'm adding your number to our do not call list now. take care.
+
+(end the call. do not pitch.)"><button type="button" aria-expanded="false">TOO MANY CALLS, LEAVE ME ALONE</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">I'm <b class="hl">so sorry</b> for the trouble. I'm adding your number to our <b class="hl">Do Not Call list</b> now. Take care.
+
+(End the call. Do not pitch.)</p></div></div><div class="card" data-s="can't afford it / how much? i completely understand. everything is going up day by day, which is why these plans are specially designed for people on a fixed income. the price depends on your age, health and coverage, so the agent can fit it to your budget."><button type="button" aria-expanded="false">CAN'T AFFORD IT / HOW MUCH?</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">I <b class="hl">completely understand</b>. Everything is going up day by day, which is why these plans are <b class="hl">specially designed</b> for people on a <b class="hl">fixed income</b>. The price depends on your age, health and coverage, so the agent can fit it to <b class="hl">your budget</b>.</p></div></div><div class="card" data-s="already insured? mhm, that's actually really good. let me share something with you, and i promise this is the best thing you'll ever hear from an insurance agent. many agents represent only a single carrier—trying to force a 'one-size-fits-all' approach, even if their pricing is higher or they lack basic final expense benefits. (name), the reason we're calling today is that you might have been caught up in that. so, we're offering a free policy review to show you what you currently have versus what you could be saving. let me ask you..."><button type="button" aria-expanded="false">ALREADY INSURED?</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">Mhm, that's actually really good. Let me share something with you, and <b class="hl">I promise</b> this is the best thing you'll ever hear from an insurance agent. Many agents represent only a single carrier—trying to force a 'one-size-fits-all' approach, even if their pricing is higher or they lack basic final expense benefits. (Name), the reason we're calling today is that you might have been caught up in that. So, we're offering a free policy review to show you what you currently have versus what you could be saving. Let me ask you...</p></div></div><div class="card" data-s="send file in the mail absolutely, that's what we do! no one commits to anything over the phone, and we don't expect you to, either. but because we work with 40 different insurance companies and each one offers several plan options based on your health, that leaves us with over 160 possibilities. so, we'll find the absolute best one for you and send it right to your mail. to narrow this down quickly, let me just ask you a couple of quick health questions..."><button type="button" aria-expanded="false">SEND FILE IN THE MAIL</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say"><b class="hl">Absolutely</b>, that's what we do! No one commits to anything over the phone, and we <b class="hl">don't expect you to</b>, either. But because we work with <b class="hl">40 different insurance companies</b> and each one offers several plan options based on your health, that leaves us with over <b class="hl">160 possibilities</b>. So, we'll find the <b class="hl">absolute best one</b> for you and send it right to your mail. To narrow this down quickly, let me just ask you a couple of quick health questions...</p></div></div><div class="card" data-s="already insured?(0) mhmm... it's a good thing that you're already insured; that means you understand your responsibilities. and i can understand why you might think what we offer couldn't be better than what you already have. maybe you're right, or maybe not—because we work with 40 different insurance carriers. i can find you the best plan with the most benefits possible for the least amount of money. i'm very confident our plan can beat the one you currently have, but let's not make any commitments. let's just look at what the best plan and price we can offer are. if you see something good in it, then go ahead; otherwise, we'll leave it at that. there's no cost and no obligation."><button type="button" aria-expanded="false">ALREADY INSURED?(0)</button><div class="body"><div class="row"><button type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg>Speak</button><button type="button">Copy</button></div><p class="say">Mhmm... It's a good thing that you're already insured; that means you understand your responsibilities. And I can understand why you might think what we offer couldn't be better than what you already have. Maybe you're right, or maybe not—because we work with 40 different insurance carriers. I can find you the best plan with the most benefits possible for the least amount of money. I'm very confident our plan can beat the one you currently have, but let's not make any commitments. Let's just look at what the best plan and price we can offer are. If you see something good in it, then go ahead; otherwise, we'll leave it at that. There's no cost and no obligation.</p></div></div></div>
     <p id="none" class="note" hidden>No matching objection. Try a shorter word.</p>
   </section>
 </main>
@@ -103,6 +140,10 @@ const LINKS=[
  ['Learn everything about FE Closing','about:blank'],
  ['Learn everything about Medicare Closing','about:blank'],
  ['Go to Closing for FE (Swiss Knife)','about:blank']];
+/* ===== BACKGROUNDS: keep the bg folder next to this file ===== */
+const BG_SECONDS=20;
+const BG_MOBILE='bg/mobile.jpg';
+const BG=['bg/01.gif','bg/02.gif','bg/03.gif','bg/04.gif','bg/05.gif','bg/06.gif','bg/07.gif','bg/08.gif','bg/09.gif','bg/10.gif','bg/11.gif','bg/12.gif','bg/13.gif'];
 const NOTES='Add your notes here. Edit NOTES in the HTML file.';
 
 /* ===== SCRIPT: add a new string to "v" to add a version. [[word]] = highlight ===== */
@@ -160,20 +201,28 @@ const REB=[
 const $=s=>document.querySelector(s);
 const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 const btn=(label,fn)=>{const b=el('button');b.type='button';b.textContent=label;b.onclick=()=>fn(b);return b};
+const icon=d=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+const PLAY=icon('M7 4l13 8-13 8z')+'Speak',STOP=icon('M6 6h12v12H6z')+'Stop';
+const SWAP=icon('M4 9a8 8 0 0 1 14-3l2 2M20 3v5h-5M20 15a8 8 0 0 1-14 3l-2-2M4 21v-5h5');
+const INFO=icon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01'),CLOSE=icon('M6 6l12 12M18 6L6 18');
 const plain=t=>t.replace(/\[\[|\]\]/g,'');
 const mark=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\[\[(.+?)\]\]/g,'<b class="hl">$1</b>');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const copy=(t,b)=>{const old=b.textContent,done=m=>{b.textContent=m;setTimeout(()=>b.textContent=old,1500)};
  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>done('Copied'),()=>done('Copy failed')):done('Copy failed')};
 
+/* The text above is already in the page for viewers that block scripts; clear it and rebuild with buttons working */
+['#script','#cards','#links'].forEach(i=>$(i).innerHTML='');
+document.querySelectorAll('#optional button:not(#copyall)').forEach(b=>b.remove());
+
 /* SPEECH */
 let talking=false,energy=0,token=0,active=null;
-function stop(){token++;talking=false;speechSynthesis&&speechSynthesis.cancel();if(active){active.textContent='▶ Speak';active=null}}
+function stop(){token++;talking=false;speechSynthesis&&speechSynthesis.cancel();if(active){active.innerHTML=PLAY;active=null}}
 function speak(text,b){
  if(!window.speechSynthesis){b.textContent='No speech here';return}
  const same=active===b;stop();if(same)return;
  const id=token,parts=plain(text).match(/[^.?!\n]+[.?!]*/g)||[];
- active=b;b.textContent='■ Stop';
+ active=b;b.innerHTML=STOP;
  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);u.lang='en-US';u.rate=1.02;
   u.onstart=()=>{if(id===token){talking=true;energy=1}};
   u.onboundary=()=>{if(id===token)energy=1};
@@ -186,8 +235,8 @@ function speak(text,b){
 const panels={};
 function openPanel(title,text){
  if(!panels[title]){
-  const p=el('article','panel'),head=el('div'),x=btn('✕',()=>{p.remove();delete panels[title]});
-  x.setAttribute('aria-label','Close '+title);
+  const p=el('article','panel'),head=el('div'),x=btn('',()=>{p.remove();delete panels[title]});
+  x.innerHTML=CLOSE;x.setAttribute('aria-label','Close '+title);
   head.append(el('span',null,title),x);const body=el('p',null,mark(text));body.style.whiteSpace='pre-line';
   p.append(head,body);panels[title]=p;
  }
@@ -202,9 +251,10 @@ SCRIPT.forEach((s,n)=>{
  s.i=0;const box=el('article','sec'),head=el('header'),tools=el('div','row'),say=el('p','say');
  const text=()=>s.v[s.i]+(s.reply?'\n\nAfter they answer: '+s.reply:'');
  const render=()=>{say.innerHTML=mark(s.v[s.i])};
- const info=btn('ⓘ',()=>openPanel('Read about '+s.name,s.about));info.setAttribute('aria-label','Read about '+s.name);
- const ver=btn('🔄 V1/'+s.v.length,b=>{stop();s.i=(s.i+1)%s.v.length;b.textContent='🔄 V'+(s.i+1)+'/'+s.v.length;render()});
- tools.append(info,ver,btn('▶ Speak',b=>speak(text(),b)));
+ const info=btn('',()=>openPanel('Read about '+s.name,s.about));info.innerHTML=INFO;info.setAttribute('aria-label','Read about '+s.name);
+ const ver=btn('',b=>{stop();s.i=(s.i+1)%s.v.length;b.innerHTML=SWAP+'V'+(s.i+1)+'/'+s.v.length;render()});
+ ver.innerHTML=SWAP+'V1/'+s.v.length;
+ const sp=btn('',b=>speak(text(),b));sp.innerHTML=PLAY;tools.append(info,ver,sp);
  head.append(el('h3',null,s.name),tools);box.append(head,say);
  if(s.reply)box.append(el('p','note','After they answer: '+s.reply));
  render();$('#script').append(box);s.box=box;s.text=text;
@@ -226,7 +276,8 @@ function fold(wrap,label,answer){
   if(open&&!say.done){say.done=true;type(say,plain(answer),say.full)}});
  head.setAttribute('aria-expanded',false);
  const body=el('div','body'),row=el('div','row'),say=el('p','say');say.full=mark(answer);
- row.append(btn('▶ Speak',b=>speak(answer,b)),btn('Copy',b=>copy(plain(answer),b)));
+ const sp=btn('',b=>speak(answer,b));sp.innerHTML=PLAY;
+ row.append(sp,btn('Copy',b=>copy(plain(answer),b)));
  body.append(row,say);wrap.append(head,body);return {head,body};
 }
 REB.forEach(([title,answer,...sits])=>{
@@ -268,6 +319,20 @@ $('#crtbtn').onclick=e=>{const off=document.body.classList.toggle('nocrt');e.tar
 $('#motion').onclick=e=>{still=!still;document.body.classList.toggle('still',still);e.target.textContent='Motion: '+(still?'off':'on')};
 if(still){document.body.classList.add('still');$('#motion').textContent='Motion: off'}
 readColors();draw();
+
+/* BACKGROUND: phones get one still picture, larger screens rotate the GIFs */
+const phone=matchMedia('(max-width:700px), (pointer:coarse) and (max-height:500px)');
+let bgi=0,bgTimer;
+function setBg(){
+ clearInterval(bgTimer);
+ if(phone.matches){$('#bg').src=BG_MOBILE;return}
+ $('#bg').src=BG[bgi];
+ bgTimer=setInterval(()=>{const next=(bgi+1)%BG.length,img=new Image();
+  img.onload=()=>{if(!phone.matches){bgi=next;$('#bg').src=BG[bgi]}};
+  img.onerror=()=>{bgi=next};
+  img.src=BG[next]},BG_SECONDS*1000);
+}
+phone.addEventListener('change',setBg);setBg();
 </script>
 </body>
 </html>
