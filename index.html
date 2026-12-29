@@ -229,6 +229,19 @@ body.light .col{border-top-color:rgba(255,255,255,.9)}
 .col::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
 .col::-webkit-scrollbar-track{background:transparent}
 
+/* Center reading area: keep independent scrolling, remove panel visuals and scrollbar. */
+.center-scroll{
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.center-scroll::-webkit-scrollbar{display:none;width:0}
+
 h2{
   font:600 11px/1 'JetBrains Mono',monospace;
   letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
@@ -685,7 +698,7 @@ body.still *,body.still *::before,body.still *::after{
     </nav>
   </aside>
 
-  <section class="col" aria-label="Live script">
+  <section class="col center-scroll" aria-label="Live script">
     <h2>Live script</h2>
     <div class="toolbar" id="optional">
       <button id="copyall" class="pill primary" type="button">
