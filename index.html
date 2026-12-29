@@ -8,7 +8,9 @@
 <style>
 /* ===== EDIT COLOURS AND SPACING HERE ===== */
 :root{
-  --panel-opacity:.55;   /* panels: 0 = clear, 1 = solid */
+  --panel-opacity:.38;   /* panels: 0 = clear, 1 = solid */
+  --glass-blur:14px;     /* frost strength: 0 = no blur */
+  --glass-radius:18px;   /* corner roundness: 0 = square */
   --bg-fit:contain;      /* contain = whole picture, cover = fill screen (crops) */
   --bg-dim:1;            /* picture brightness: lower = darker */
   --wave-opacity:.6;     /* waveform: 0 = hidden */
@@ -23,7 +25,7 @@ body.light{
   --wave:#7f9bc4; --wave-talk:#d97706; --glow:rgba(30,58,138,.35);
 }
 /* ========================================= */
-*{margin:0;padding:0;box-sizing:border-box;border-radius:0!important}
+*{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--text);font:15px/1.6 'Atkinson Hyperlegible',system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;padding:var(--gap);gap:var(--gap)}
 canvas{opacity:var(--wave-opacity);position:fixed;inset:0;width:100%;height:100%;z-index:-1}
 #crt{position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(rgba(0,0,0,.06) 0 1px,transparent 1px 3px)}
@@ -71,6 +73,25 @@ input{width:100%;padding:9px;margin-bottom:8px;background:color-mix(in srgb,var(
 #copyall{order:1;margin-left:auto}
 [hidden]{display:none!important}
 @media(max-width:1000px){body{height:auto}main{grid-template-columns:1fr}.col{max-height:75vh}#left{order:3}button{min-height:44px}}
+
+/* ===== GLASS ===== */
+.sec header{box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+header,.col{
+  border:1px solid rgba(255,255,255,.16);border-top-color:rgba(255,255,255,.34);
+  border-radius:var(--glass-radius);
+  background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,0) 42%),
+    color-mix(in srgb,var(--panel-base) calc(var(--panel-opacity)*100%),transparent);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(150%);backdrop-filter:blur(var(--glass-blur)) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.35)}
+button,input,.link,.card{border-radius:calc(var(--glass-radius)*.55)}
+button,.link,.card,input{border-color:rgba(255,255,255,.16);background-color:rgba(255,255,255,.05)}
+button:hover,.link:hover{border-color:var(--accent);background-color:rgba(255,255,255,.12)}
+body.light{--panel-opacity:.62}
+body.light header,body.light .col{border-color:rgba(255,255,255,.75)}
+body.light :is(button,.link,.card,input){border-color:rgba(0,30,60,.2);background-color:rgba(255,255,255,.45)}
+header,.col,.card>button,.link{text-shadow:0 1px 2px rgba(0,0,0,.45)}
+body.light :is(header,.col,.card>button,.link){text-shadow:none}
+@media(prefers-reduced-transparency:reduce){header,.col{background:var(--panel-base);backdrop-filter:none;-webkit-backdrop-filter:none}}
 </style>
 <noscript><style>body{height:auto}.col{max-height:none}.body{display:block}button,input{display:none!important}.card>button,.sit>button{display:block!important}</style></noscript>
 </head>
