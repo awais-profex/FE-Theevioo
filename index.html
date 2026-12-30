@@ -782,7 +782,7 @@ const SCRIPT = [
     name: 'Qualifying Questions',
     v: [
       "And at the age of __, I believe you make your own decisions, right?\n\nSo in order to find you an agent from your area, what's your zipcode?\n\nMost carriers offer special discounts if you have an active savings or checking account. Do you currently use a [[checking account]] or a [[savings account]]?\n\nThe great thing is, all of these plans are custom-built for people on a [[fixed income]]. So, are you currently working, or are you on Social Security income?\n\nSo... you mentioned you're __ years old. What is your exact [[date of birth]]?\n\nAnd how do you spell your first and last name for my records?",
-      "You handle your own financial decisions, correct?\n\nWhat zip code are you in?\n\nDo you have a checking or a savings account?\n\nAre you working right now, or receiving [[Social Security]]?\n\nWhat's your [[date of birth]]?\n\nCould you spell your full name for me?"
+      "You handle your own financial decisions, correct?\n\nWhat zip code are you in?\n\nMost of the companies provide you a discount if you have an active saving account or checking account so which one do you have a checking or a savings account?\n\nAre you working right now, or receiving [[Social Security]]?\n\nYou told me you're __ years old... What's your [[date of birth]]?\n\nOh I forgot to ask this... Well my name is Mike Rojas. [[What's your full name?]]"
     ],
     about: "Ask one question, wait, confirm, move on. If they seem confused about decisions, ask whether someone holds power of attorney.\nRole: it confirms age, area, money and identity."
   },
@@ -839,7 +839,7 @@ const REB = [
   ["WHERE ARE YOU CALLING FROM?",
     `I'm calling you from [[Senior Solutions in Miami, Florida]]. The great thing is that we operate [[nationwide]], so I'll connect you with the [[best licensed agent]] right in your state. What is your zip code?`],
   ["WHY DON'T YOU HAVE MY NAME/ZIPCODE?",
-    `Fair question. I don't have those details in front of me, so I just need to confirm a few before bringing on the licensed agent. [[How do you spell your full name?]]`],
+    `Fair question. Let see in those files(act confused) Okay I see ... I don't have those in front of me rightnow, so I just need to confirm a few before bringing on the licensed agent. [[How do you spell your full name?]]`],
   ["I DON'T NEED IT, I AM NOT DYING",
     `I'm [[really sorry]], and I [[completely understand]]. A lot of people I talk to feel the exact same way—no one likes to talk about this because it feels like [[right now isn't the time]]. But you know, that's actually the [[best time to get it]]! We buy insurance when we [[don't need it]], because once we actually do need it, it's [[already too late]].`],
   ["TOO MANY CALLS, LEAVE ME ALONE",
@@ -849,9 +849,7 @@ const REB = [
   ["ALREADY INSURED?",
     `Mhm, that's actually really good. Let me share something with you, and [[I promise]] this is the best thing you'll ever hear from an insurance agent. Many agents represent only a single carrier—trying to force a 'one-size-fits-all' approach, even if their pricing is higher or they lack basic final expense benefits. (Name), the reason we're calling today is that you might have been caught up in that. So, we're offering a free policy review to show you what you currently have versus what you could be saving. Let me ask you...`],
   ["SEND FILE IN THE MAIL",
-    `[[Absolutely]], that's what we do! No one commits to anything over the phone, and we [[don't expect you to]], either. But because we work with [[40 different insurance companies]] and each one offers several plan options based on your health, that leaves us with over [[160 possibilities]]. So, we'll find the [[absolute best one]] for you and send it right to your mail. To narrow this down quickly, let me just ask you a couple of quick health questions...`],
-  ["ALREADY INSURED?(0)",
-    `Mhmm... It's a good thing that you're already insured; that means you understand your responsibilities. And I can understand why you might think what we offer couldn't be better than what you already have. Maybe you're right, or maybe not—because we work with 40 different insurance carriers. I can find you the best plan with the most benefits possible for the least amount of money. I'm very confident our plan can beat the one you currently have, but let's not make any commitments. Let's just look at what the best plan and price we can offer are. If you see something good in it, then go ahead; otherwise, we'll leave it at that. There's no cost and no obligation.`]
+    `[[Absolutely]], that's what we do! No one commits to anything over the phone, and we [[don't expect you to]], either. But because we work with [[40 different insurance companies]] and each one offers several plan options based on your health, that leaves us with over [[160 possibilities]]. So, we'll find the [[absolute best one]] for you and send it right to your mail. To narrow this down quickly, let me just ask you a couple of quick health questions...`]
 ];
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
